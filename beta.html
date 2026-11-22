@@ -124,8 +124,6 @@ button.quiet{background:none;color:var(--dim);border:1px solid var(--line);paddi
 <script>
 const f = document.getElementById('f'), out = document.getElementById('out'), go = document.getElementById('go');
 const RELAY = 'https://squad-redeems-relay.coltkings.workers.dev';
-const INVITE = '';   // the never-expiring Discord invite goes here
-const CHANNEL = 'https://discord.com/channels/372554937235668992/1574059585319211088';
 const show = (ok, text) => { out.hidden = false; out.className = 'msg ' + (ok ? 'ok' : 'bad'); out.textContent = text; };
 document.getElementById('mod').addEventListener('change', (e) => { const box = document.getElementById('modbox'); box.hidden = !e.target.checked; if (e.target.checked) box.querySelector('input').focus(); });
 f.addEventListener('submit', async (e) => {
@@ -169,8 +167,6 @@ function waitFor(c) {
   f.hidden = $('need-discord').hidden = true;
   $('verify').hidden = false; $('steps').hidden = false; $('again').hidden = false;
   $('cmd').textContent = c;
-  $('chan').href = CHANNEL;
-  if (INVITE) $('join').href = INVITE;
   $('state').className = 'msg ok'; $('state').textContent = TEXT.waiting;
   check();
 }
@@ -180,8 +176,10 @@ async function check() {
   let wait = 5000;
   try {
     const r = await fetch(RELAY + '/beta/verify-status', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code: mine }) });
-    const s = r.ok ? (await r.json()).state : '';
+    const j = r.ok ? await r.json() : {}, s = j.state || '';
     if (mine !== code) return;
+    if (j.invite) $('join').href = j.invite;
+    if (j.channel) $('chan').href = j.channel;
     if (TEXT[s]) {
       $('steps').hidden = s !== 'waiting';
       $('again').hidden = s === 'pending' || s === 'approved';
