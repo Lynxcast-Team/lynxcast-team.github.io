@@ -116,7 +116,7 @@ function fit() {                                     // shrink a long message un
 }
 
 (function idle(now) { if (fire) return; grid(g, now / 1000); requestAnimationFrame(idle); })(performance.now());
-const LONG = 1.9; let cuts = [], cutAt = -1;
+const LONG = 4.9; let cuts = [], cutAt = -1;
 function loop(now) {
   const s = (now - opened) / 1000;
   if (s < 0) { raf = requestAnimationFrame(loop); return; }
@@ -204,7 +204,7 @@ function reveal(x) {
   setTimeout(() => {
     $('gate').hidden = true; $('gift').hidden = false; document.documentElement.style.background = '#090605';
     $('gift').style.setProperty('--after', '1s'); $('gift').classList.add('in'); say(x.message);
-  }, 2150);
+  }, LONG * 1000 + 250);
 }
 // the message comes in a few words at a time, on the beat
 function say(text) {
