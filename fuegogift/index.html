@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noai, noimageai">
+<title>Lynxcast</title>
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<meta property="og:title" content="Lynxcast">
+<meta property="og:description" content="Enter code">
+<meta name="theme-color" content="#10120D">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,800&family=Barlow:wght@400;500&family=Barlow+Semi+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+html{background:#10120D;color:#ECEBE3;font:500 19px/1.6 Barlow,sans-serif}
+body{min-height:100vh;min-height:100dvh}
+[hidden]{display:none!important}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+#gate{position:fixed;inset:0;display:grid;place-items:center;padding:24px}
+#bar{display:flex;width:min(420px,100%);height:62px;background:#10120D;border:2px solid #3A3D30;border-bottom:4px solid #E3C866}
+#bar:focus-within{border-color:#E3C866}
+#bar{position:relative}
+#bar::after{content:'';position:absolute;left:-2px;right:-2px;bottom:-4px;height:4px;background:linear-gradient(90deg,transparent,#FFF3C2,transparent) no-repeat -70px 0/70px 100%;animation:glint 5s ease-in-out infinite}
+@keyframes glint{0%,45%{background-position:-70px 0}75%,100%{background-position:calc(100% + 70px) 0}}
+#code{flex:1;min-width:0;background:none;border:0;outline:0;color:#ECEBE3;font:700 22px 'Barlow Semi Condensed',sans-serif;letter-spacing:.14em;padding:0 0 0 20px}
+#code:not(:placeholder-shown){-webkit-text-security:disc}
+#code::placeholder{color:#8F9183;opacity:1;letter-spacing:.06em}
+#code::selection{background:#E3C866;color:#10120D}
+#go{width:60px;border:0;background:none;color:#E3C866;cursor:pointer}
+#go:hover{background:#E3C866;color:#10120D}
+#go:focus-visible{outline:2px solid #ECEBE3;outline-offset:-4px}
+#note{position:fixed;left:0;right:0;top:calc(50% + 48px);text-align:center;font:600 17px 'Barlow Semi Condensed',sans-serif;color:#E3C866;min-height:1.6em}
+.no{animation:no .36s steps(6)}
+@keyframes no{0%,100%{transform:none}20%{transform:translateX(-14px)}40%{transform:translateX(11px)}60%{transform:translateX(-8px) skewX(-6deg)}80%{transform:translateX(5px)}}
+.yes{animation:yes .5s steps(7) forwards}
+@keyframes yes{0%{clip-path:none}20%{transform:translateX(18px);clip-path:inset(0 0 62% 0)}40%{transform:translateX(-26px) skewX(12deg);clip-path:inset(35% 0 20% 0)}60%{transform:translateX(30px) scaleX(1.25);clip-path:inset(70% 0 5% 0)}80%{transform:translateX(-12px) scaleX(1.6);clip-path:inset(46% 0 48% 0)}100%{transform:scaleX(3);clip-path:inset(50% 0 50% 0)}}
+#gift{position:relative;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:min(26px,2.6vh);padding:3vh 0 3vh 5.5vw;width:min(56vw,1060px)}
+#name{font:800 clamp(34px,4vw,76px)/1 Archivo,sans-serif;font-stretch:125%;letter-spacing:-.02em;color:#FF7A2F}
+#pc{display:none;position:fixed;inset:0;place-items:center;text-align:center;padding:24px;font:700 24px 'Barlow Semi Condensed',sans-serif}
+.phone #pc{display:grid}.phone #gate{display:none}
+#msg{white-space:pre-wrap;overflow-wrap:anywhere;color:#F6E9E1;font-size:clamp(18px,1.35vw,23px);max-width:46em}
+#get{display:inline-block;background:#FF7A2F;color:#140E0C;text-decoration:none;font:700 22px/1 'Barlow Semi Condensed',sans-serif;padding:21px 34px 21px 26px;clip-path:polygon(0 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%)}
+@media (min-width:901px) and (min-aspect-ratio:1/1){#get{position:fixed;left:74.5vw;bottom:4vh;width:310px;margin-left:-155px;text-align:center;padding:21px 0}}
+#get:hover,#get:focus-visible{background:#FFC23D;outline:0}
+#tag{border:0;width:206px;height:58px;margin:-6px 0 0 -10px;color-scheme:normal}
+#mute{position:fixed;right:22px;top:18px;background:none;border:0;color:#9C8A80;font:600 16px 'Barlow Semi Condensed',sans-serif;cursor:pointer;padding:8px}#mute:hover{color:#F6E9E1}
+#msg span{opacity:0;transition:opacity .9s}#msg span.on{opacity:1}
+#exit{position:fixed;left:74.5vw;bottom:4vh;margin-left:172px;height:64px;padding:0 24px;background:#140E0C;border:2px solid #FF7A2F;color:#FF7A2F;font:700 20px 'Barlow Semi Condensed',sans-serif;cursor:pointer;animation:show .8s}
+#exit:hover,#exit:focus-visible{background:#FF7A2F;color:#140E0C;outline:0}
+@keyframes show{from{opacity:0}}
+#start{position:fixed;inset:0;width:100%;background:none;border:0;color:#ECEBE3;font:700 30px 'Barlow Semi Condensed',sans-serif;cursor:pointer;outline:0}
+#start span{border-bottom:4px solid #E3C866;padding-bottom:10px}.phone #start{display:none}
+#gate{animation:show .6s}
+#keep{position:fixed;top:26px;left:0;right:0;text-align:center;font:700 22px 'Barlow Semi Condensed',sans-serif;color:#E3C866;pointer-events:none;z-index:2}
+#dark{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity 1.8s;z-index:5}
+#dark.on{opacity:1;pointer-events:auto}
+#bye{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:38px;padding:24px;text-align:center}
+#bye p{font:800 clamp(26px,2.9vw,56px)/1.2 Archivo,sans-serif;font-stretch:125%;letter-spacing:-.02em;color:#ECEBE3}
+.btn{min-height:54px;padding:0 30px;background:#111210;border:2px solid #3A3B34;color:#ECEBE3;font:700 19px 'Barlow Semi Condensed',sans-serif;cursor:pointer}
+.btn:hover,.btn:focus-visible{border-color:#E3C866;outline:0}.btn.gold{background:#E3C866;border-color:#E3C866;color:#111210}
+#back{position:fixed;right:32px;bottom:32px;background:#FF7A2F;border-color:#FF7A2F;color:#140E0C}#back:hover,#back:focus-visible{background:#FFC23D;border-color:#FFC23D}
+#ask{margin:auto;width:min(520px,calc(100% - 40px));padding:30px;background:#191A17;border:2px solid #3A3B34;border-top:4px solid #E3C866;color:#ECEBE3}
+#ask::backdrop{background:rgba(4,5,4,.78)}#ask p{font-size:21px;line-height:1.45;margin-bottom:26px}#ask div{display:flex;gap:12px}#ask .btn{flex:1}
+#gift>*{opacity:0}
+#gift.in>*{animation:in .45s steps(5) forwards}
+#gift.in>:nth-child(2){animation-delay:.25s}#gift.in>:nth-child(3){animation-delay:var(--after,2s)}#gift.in>:nth-child(4){animation-delay:calc(var(--after,2s) + .3s)}
+@keyframes in{0%{opacity:0;transform:translateX(-40px);clip-path:inset(0 0 70% 0)}40%{opacity:1;transform:translateX(16px);clip-path:inset(40% 0 10% 0)}70%{opacity:1;transform:translateX(-6px);clip-path:inset(0 0 30% 0)}100%{opacity:1;transform:none}}
+@media (max-width:900px),(max-aspect-ratio:1/1){#gift{width:auto;justify-content:flex-start;padding:54vh 24px 40px;padding-top:54dvh}#gift::before{content:'';position:absolute;inset:52vh 0 0;background:#090605}#gift>*{position:relative}}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<button id="start"><span>Click anywhere to start</span></button>
+<form id="gate" autocomplete="off" hidden>
+  <div id="bar"><input id="code" type="text" placeholder="Enter code" aria-label="Enter code" autocomplete="off" autocapitalize="characters" spellcheck="false" autofocus>
+  <button id="go" aria-label="Open"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M4 12H20M13 5L20 12L13 19"/></svg></button></div>
+</form>
+<div id="note" role="status"></div>
+<div id="pc">Open this on your PC</div>
+<main id="gift" hidden><h1 id="name"></h1><p id="msg"></p><a id="get" href="#" hidden>Download your gift</a><iframe id="tag" title="Powered by Lynxcast" tabindex="-1"></iframe></main>
+<button id="exit" hidden>Exit</button>
+<button id="mute" hidden>Sound off</button>
+<section id="bye" hidden><p id="thanks"></p><button class="btn" id="leave">Leave site</button><button class="btn" id="back">Go back to gift</button></section>
+<dialog id="ask"><p id="sure"></p><div><button class="btn gold" id="yes">Yes</button><button class="btn" id="no">No</button></div></dialog>
+<div id="keep" hidden>Keep fullscreen</div>
+<div id="dark"></div>
+<script>
+const $ = id => document.getElementById(id), cv = $('bg'), g = cv.getContext('2d'), calm = false;   // set to true to skip the glitch and typing
+// PC only: phones and tablets just get told to use a PC
+const phone = matchMedia('(hover:none) and (pointer:coarse)').matches || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent); document.documentElement.classList.toggle('phone', phone);
+// Browsers only allow fullscreen after a click or key press, and always let people out if they really want to.
+// So: any click puts it back, and in Chrome, Edge and Opera a quick tap of Esc does nothing (it has to be held).
+let over = false;
+const full = () => { if (phone || over || document.fullscreenElement) return; document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).then(() => navigator.keyboard?.lock?.(['Escape'])).catch(e => { window.fsErr = String(e); }); };
+addEventListener('pointerup', full);
+let W, H, D, bye = false, fire = null, opened = 0, raf = 0;
+const layer = () => { const c = document.createElement('canvas'); return { c, g: c.getContext('2d') }; }, A = layer(), B = layer();
+function grid(k, t) {                                // the Lynxcast grid, with the gold scan line lighting it up as it sweeps past
+  k.setTransform(D, 0, 0, D, 0, 0); k.fillStyle = '#10120D'; k.fillRect(0, 0, W, H);
+  const wide = 260, at = -wide + (t / 5 % 1) * (W + wide * 2), line = k.createLinearGradient(at - wide, 0, at + wide * .25, 0), band = k.createLinearGradient(at - wide, 0, at + wide * .25, 0);
+  line.addColorStop(0, '#23251D'); line.addColorStop(.8, '#8A7A42'); line.addColorStop(1, '#23251D'); band.addColorStop(0, 'rgba(227,200,102,0)'); band.addColorStop(.8, 'rgba(227,200,102,.07)'); band.addColorStop(1, 'rgba(227,200,102,0)');
+  k.fillStyle = band; k.fillRect(at - wide, 0, wide * 1.25, H); k.fillStyle = line;
+  const s = 75, ox = W / 2 % s, oy = H / 2 % s - s / 2;
+  for (let x = ox - s; x < W; x += s) k.fillRect(x, 0, 1.5, H); for (let y = oy - s; y < H; y += s) k.fillRect(0, y, W, 1.5);
+}
+function size() {
+  W = innerWidth; H = innerHeight; D = Math.min(devicePixelRatio || 1, 1.5);
+  for (const c of [cv, A.c, B.c]) { c.width = W * D; c.height = H * D; }
+  grid(A.g, 0); if (!fire) grid(g, performance.now() / 1000);
+}
+addEventListener('resize', () => { size(); fit(); }); size();
+function fit() {                                     // shrink a long message until the button fits on screen
+  if ($('gift').hidden || W <= 900 || W <= H) return; let f = Math.min(24, Math.max(18, W * .0135));
+  do { $('msg').style.fontSize = f + 'px'; f -= .5; } while (f >= 12.5 && $('gift').scrollHeight > H);
+}
+
+(function idle(now) { if (fire) return; grid(g, now / 1000); requestAnimationFrame(idle); })(performance.now());
+const LONG = 1.9; let cuts = [], cutAt = -1;
+function loop(now) {
+  const s = (now - opened) / 1000;
+  if (s < 0) { raf = requestAnimationFrame(loop); return; }
+  if (bye) { grid(g, now / 1000); raf = requestAnimationFrame(loop); return; }
+  const p = calm ? 1 : Math.min(1, s / LONG);
+  fire.paint(p < 1 ? B.g : g, W, H, D, s);
+  if (p < 1) {                                       // tear the grid apart
+    if (s - cutAt > .075) {
+      cutAt = s; cuts = []; const wild = Math.sin(p * Math.PI);
+      for (let y = 0; y < H;) { const h = 4 + Math.random() ** 2 * 120; cuts.push([y, h, Math.random() < p * p * 1.15, Math.random() < .25 + wild * .6 ? (Math.random() - .5) * W * .42 * wild : 0]); y += h; }
+      cuts.bits = Array.from({ length: Math.round(16 * wild) }, () => [Math.random() * W, Math.random() * H, 20 + Math.random() * 190, 2 + Math.random() * 9, ['#FF7A2F', '#E3C866', '#F6E9E1', '#C24A16'][Math.random() * 4 | 0]]);
+    }
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    for (const [y, h, hot, dx] of cuts) {
+      const c = hot ? B.c : A.c, Y = Math.round(y * D), h2 = Math.min(Math.ceil(h * D), c.height - Y), X = Math.round(dx * D); if (h2 <= 0) continue;
+      g.drawImage(c, 0, Y, c.width, h2, X, Y, c.width, h2); if (X) g.drawImage(c, 0, Y, c.width, h2, X > 0 ? X - c.width : X + c.width, Y, c.width, h2);
+    }
+    g.setTransform(D, 0, 0, D, 0, 0); for (const [x, y, w, h, c] of cuts.bits) { g.fillStyle = c; g.fillRect(x, y, w, h); }
+  }
+  raf = requestAnimationFrame(loop);
+}
+
+const files = (d, n) => ({ zip: d.slice(0, n), song: d.slice(n) });
+let locked = null;
+async function unlock(code) {                        // everything is scrambled in gift.bin; only the right code opens it
+  const b = new Uint8Array(await (locked ||= fetch('gift.bin').then(r => { if (!r.ok) throw Error('missing'); return r.arrayBuffer(); }))), E = new TextEncoder();
+  const base = await crypto.subtle.importKey('raw', E.encode(code), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: b.slice(0, 16), iterations: 600000 }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  let d; try { d = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(16, 28) }, key, b.slice(28))); } catch { return null; }
+  const n = new DataView(d.buffer).getUint32(0); return { ...JSON.parse(new TextDecoder().decode(d.slice(4, 4 + n))), ...files(d.slice(4 + n), JSON.parse(new TextDecoder().decode(d.slice(4, 4 + n))).zipSize) };
+}
+// sound: a made-in-code glitch, then the music from the gift (if there is one). M or the button turns it off
+let ac = null, vol = null, after = 0;
+function glitchSound() {
+  vol = ac.createGain(); vol.gain.value = 1; vol.connect(ac.destination);
+  after = ac.currentTime + LONG + .6; const t = ac.currentTime + .05, len = LONG + .4, buf = ac.createBuffer(1, ac.sampleRate * len, ac.sampleRate), d = buf.getChannelData(0); let hold = 0, on = 1, f = 200;
+  for (let i = 0; i < d.length; i++) { const s = i / ac.sampleRate; if (i % 2600 === 0) { on = Math.random() < .62 ? .3 + Math.random() * .7 : 0; f = 60 + Math.random() ** 2 * 1400; } if (i % 14 === 0) hold = Math.random() * 2 - 1; d[i] = on * (hold * .55 + Math.sign(Math.sin(s * f * 6.283)) * .3) * Math.sin(Math.min(1, s / LONG) * Math.PI) ** .6; }
+  const n = ac.createBufferSource(), low = ac.createBiquadFilter(), a = ac.createGain(); n.buffer = buf; low.type = 'lowpass'; low.frequency.setValueAtTime(5200, t); low.frequency.exponentialRampToValueAtTime(500, t + LONG); a.gain.value = .07; n.connect(low).connect(a).connect(vol); n.start(t);
+  const o = ac.createOscillator(), b = ac.createGain(), hit = t + LONG * .85; o.frequency.setValueAtTime(120, hit); o.frequency.exponentialRampToValueAtTime(34, hit + 1); b.gain.setValueAtTime(0, t); b.gain.setValueAtTime(.0001, hit); b.gain.exponentialRampToValueAtTime(.22, hit + .03); b.gain.exponentialRampToValueAtTime(.0001, hit + 1.4); o.connect(b).connect(vol); o.start(hit); o.stop(hit + 1.5);
+}
+// finds the beat: low end only, how hard it kicks 100 times a second, then the spacing that repeats best
+async function findBeat(b) {
+  const len = Math.min(b.duration, 75), R = 11025, off = new OfflineAudioContext(1, Math.ceil(len * R), R), n = off.createBufferSource(), low = off.createBiquadFilter(); n.buffer = b; low.type = 'lowpass'; low.frequency.value = 180; n.connect(low).connect(off.destination); n.start();
+  const d = (await off.startRendering()).getChannelData(0), hop = 110, e = [], k = []; for (let i = 0; i + hop <= d.length; i += hop) { let q = 0; for (let j = i; j < i + hop; j++) q += d[j] * d[j]; e.push(Math.sqrt(q / hop)); }
+  for (let i = 0; i < e.length; i++) k.push(Math.max(0, e[i] - (e[i - 2] || 0)));
+  const rate = R / hop; let best = [0, 0, 0];
+  for (let bpm = 60; bpm <= 150; bpm += .25) { const gap = 60 / bpm * rate, bins = new Float32Array(24); for (let i = 0; i < k.length; i++) bins[Math.floor(i % gap / gap * 24)] += k[i]; for (let q = 0; q < 24; q++) { const v = bins[q] + bins[(q + 1) % 24] * .6 + bins[(q + 23) % 24] * .6; if (v > best[0]) best = [v, bpm, (q + .5) / 24 * 60 / bpm]; } }
+  return { bpm: best[1] || 80, first: best[2] };
+}
+let tune = null, beat = null;                         // beat = { at, gap }: when the first beat lands and the time between them
+async function music(bytes, info) {
+  const b = await ac.decodeAudioData(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength)), f = info || await findBeat(b), n = ac.createBufferSource();
+  // same quiet level however loud the file is
+  const d = b.getChannelData(0); let q = 0, c = 0; for (let i = 0; i < d.length; i += 50) { q += d[i] * d[i]; c++; } const level = Math.min(.6, .032 / (Math.sqrt(q / c) || 1));
+  const t = Math.max(ac.currentTime + .1, after); tune = ac.createGain(); n.buffer = b; n.loop = true; if (f.loop) n.loopEnd = f.loop; tune.gain.setValueAtTime(0, t); tune.gain.linearRampToValueAtTime(level, t + 5); n.connect(tune).connect(vol); n.start(t);
+  tune.level = level; beat = { at: t + f.first, gap: 60 / f.bpm }; window.found = { ...f, level, length: b.duration }; $('mute').hidden = false;
+}
+const fade = (to, secs) => { if (!tune) return; const p = tune.gain, t = ac.currentTime; p.cancelScheduledValues(t); p.setValueAtTime(p.value, t); p.linearRampToValueAtTime(to, t + secs); };
+const mute = () => { if (!ac) return; const off = vol.gain.value > .5; vol.gain.value = off ? 0 : 1; $('mute').textContent = off ? 'Sound on' : 'Sound off'; };
+let busy = false;
+$('gate').addEventListener('submit', async e => {
+  e.preventDefault(); const code = $('code').value.toLowerCase().replace(/[^a-z0-9]/g, ''); if (busy || !code) return $('code').focus();
+  try { ac ||= new AudioContext(); ac.resume(); } catch {}      // made right on the key press, or browsers keep it silent
+  busy = true; $('note').textContent = ''; $('bar').classList.remove('no'); let x = null, bad = 'Wrong code';
+  try { x = await unlock(code); } catch { bad = 'Could not load. Try again.'; locked = null; }
+  if (!x) { busy = false; void $('bar').offsetWidth; $('bar').classList.add('no'); $('note').textContent = bad; $('code').select(); return; }
+  full(); $('code').blur(); $('bar').classList.add('yes'); reveal(x);
+});
+$('mute').addEventListener('click', mute); addEventListener('keydown', e => { if (fire && e.key.toLowerCase() === 'm') mute(); });
+// the first click (or key) is what lets the page go fullscreen, so it comes before the code bar
+$('start').addEventListener('click', () => { full(); $('start').hidden = true; $('gate').hidden = $('keep').hidden = false; $('code').focus(); }); $('start').focus();
+addEventListener('keydown', e => { if (!busy && !$('gate').hidden && e.key.length === 1) $('code').focus(); });   // typing always lands in the bar
+$('code').addEventListener('input', () => $('note').textContent = '');
+
+function reveal(x) {
+  $('keep').hidden = true;
+  fire = new Function(x.js + '\nreturn fireScene();')();
+  document.title = x.title; $('name').textContent = x.name;
+  const url = URL.createObjectURL(new Blob([x.zip], { type: 'application/zip' }));
+  $('get').href = url; $('get').download = x.file; $('get').addEventListener('click', () => { fire.flare(); $('get').textContent = 'Check your Downloads'; setTimeout(() => $('get').textContent = 'Download your gift', 6000); $('exit').hidden = false; });
+  $('thanks').textContent = x.thanks; $('sure').textContent = x.sure;
+  $('tag').srcdoc = x.tag;
+  try { glitchSound(); if (x.song.length) music(x.song, x.beat).catch(() => {}); } catch {}
+  grid(A.g, performance.now() / 1000); opened = performance.now() + (calm ? 0 : 420); requestAnimationFrame(loop);
+  setTimeout(() => {
+    $('gate').hidden = true; $('gift').hidden = false; document.documentElement.style.background = '#090605';
+    $('gift').style.setProperty('--after', '1s'); $('gift').classList.add('in'); say(x.message);
+  }, 2150);
+}
+// the message comes in a few words at a time, on the beat
+function say(text) {
+  const words = text.match(/\S+\s*/g) || [], spans = []; let from = null, shown = 0, per = 3;
+  for (const w of words) { const q = document.createElement('span'); q.textContent = w; spans.push(q); } $('msg').replaceChildren(...spans); fit();
+  const born = performance.now();
+  (function step() {
+    if (!from && (beat || !tune && performance.now() - born > 2500)) { const now = ac ? ac.currentTime : performance.now() / 1000, b = beat || { at: now, gap: .75 }; from = { ...b, n: Math.ceil((now + .6 - b.at) / b.gap) }; per = Math.max(1, Math.round(7 * b.gap) / 2); window.talk = { per, gap: b.gap, start: from.at + from.n * from.gap }; }
+    if (from && !bye) { const now = ac ? ac.currentTime : performance.now() / 1000, n = Math.min(spans.length, Math.max(0, Math.floor(Math.floor((now - from.at) / from.gap - from.n + 1) * per))); while (shown < n) spans[shown++].className = 'on'; }
+    if (shown < spans.length) requestAnimationFrame(step); else setTimeout(() => $('get').hidden = false, 900);   // no download until he has the whole letter
+  })();
+}
+
+// exit: dim, song down, back to the grid with the thank you
+const wait = ms => new Promise(r => setTimeout(r, ms)); let moving = false;
+async function swap(end) {
+  if (moving) return; moving = true; $('dark').classList.add('on'); if (end) fade(0, 2.4);
+  await wait(end ? 2500 : 1900); bye = end; $('gift').hidden = end; $('exit').hidden = end; $('mute').hidden = end || !tune; $('bye').hidden = !end; document.documentElement.style.background = end ? '#10120D' : '#090605';
+  if (!end) { fit(); fade(tune?.level || 0, 4); } $('dark').classList.remove('on'); await wait(1800); moving = false;
+}
+$('exit').addEventListener('click', () => swap(true)); $('back').addEventListener('click', () => swap(false));
+$('leave').addEventListener('click', () => $('ask').showModal()); $('no').addEventListener('click', () => $('ask').close());
+$('yes').addEventListener('click', async () => {      // done: this browser can't open it again (add #again to the address to undo that)
+  over = true; $('ask').close(); $('dark').classList.add('on'); try { localStorage.lynxGift = 'done'; } catch {} await wait(1900);
+  document.body.replaceChildren(); document.documentElement.style.background = '#000'; try { await document.exitFullscreen(); } catch {} ac?.close(); window.close();
+});
+if (location.hash === '#again') { delete localStorage.lynxGift; history.replaceState(null, '', location.pathname); }
+if (localStorage.lynxGift) { $('start').hidden = over = true; }
+</script>
+</body>
+</html>
